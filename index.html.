@@ -1,0 +1,27 @@
+const form = document.getElementById('gb-form');
+const entriesEl = document.getElementById('entries');
+const clearBtn = document.getElementById('clear');
+
+function loadEntries(){return JSON.parse(localStorage.getItem('guest_entries')||'[]');}
+function saveEntries(a){localStorage.setItem('guest_entries',JSON.stringify(a));}
+function esc(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+function render(){
+  const arr=loadEntries(); entriesEl.innerHTML='';
+  if(!arr.length){entriesEl.innerHTML='<p style="color:#6c7a89">Пока нет записей</p>';return;}
+  arr.slice().reverse().forEach(e=>{
+    entriesEl.innerHTML+=`<div class="entry"><strong>${esc(e.name)}</strong>
+    <small style="color:#6c7a89"> — ${new Date(e.time).toLocaleString()}</small>
+    <div>${esc(e.message)}</div></div>`;
+  });
+}
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('name').value.trim()||'Аноним';
+  const message=document.getElementById('message').value.trim();
+  if(!message)return;
+  const arr=loadEntries();arr.push({name,message,time:Date.now()});
+  saveEntries(arr);form.reset();render();
+});
+clearBtn.addEventListener('click',()=>{localStorage.removeItem('guest_entries');render();});
+render();
